@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizza Palace | Fresh & Hot Pizzas</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #e63939;
+      --dark: #1d1d1d;
+      --light: #f8f9fa;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #fff;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    .navbar {
+      position: fixed; top: 0; width: 100%; background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px); z-index: 1000; padding: 1rem 5%;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .logo { font-size: 1.8rem; font-weight: bold; color: var(--primary); }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+
+    .nav-links a { text-decoration: none; color: var(--dark); font-weight: 500; }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+
+    .cart-btn {
+      background: var(--primary); color: white; border: none;
+      padding: 10px 15px; border-radius: 50px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .hero {
+      height: 100vh;
+      background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), 
+                  url('https://images.unsplash.com/photo-1604068549290-dea8e4f8f8b6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200') center/cover no-repeat;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; color: white; margin-top: 70px;
+    }
+
+    .hero-content h1 { font-size: 3.5rem; margin-bottom: 1rem; }
+    .hero-content p { font-size: 1.3rem; margin-bottom: 2rem; }
+
+    .cta-btn {
+      background: var(--primary); color: white; padding: 15px 40px;
+      border: none; border-radius: 50px; font-size: 1.2rem; cursor: pointer;
+    }
+
+    .menu-section { padding: 100px 5%; background: #f8f9fa; }
+    .menu-section h2 { text-align: center; font-size: 2.8rem; margin-bottom: 3rem; }
+
+    .filters {
+      display: flex; justify-content: center; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap;
+    }
+
+    #search {
+      padding: 12px 20px; width: 300px; border: 2px solid #ddd; border-radius: 50px;
+    }
+
+    .category-filters button {
+      padding: 10px 25px; border: none; background: white; border-radius: 50px;
+      cursor: pointer; font-weight: 500;
+    }
+
+    .category-filters button.active {
+      background: var(--primary); color: white;
+    }
+
+    .pizza-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;
+    }
+
+    .pizza-card {
+      background: white; border-radius: 15px; overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.3s;
+    }
+
+    .pizza-card:hover { transform: translateY(-10px); }
+
+    .pizza-card img {
+      width: 100%; height: 220px; object-fit: cover;
+    }
+
+    .pizza-info { padding: 1.5rem; }
+    .price { font-size: 1.4rem; color: var(--primary); font-weight: bold; }
+
+    .add-to-cart {
+      margin-top: 1rem; width: 100%; padding: 12px; background: var(--primary);
+      color: white; border: none; border-radius: 8px; cursor: pointer;
+    }
+
+    .cart-sidebar {
+      position: fixed; top: 0; right: -400px; width: 400px; height: 100%;
+      background: white; box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+      transition: right 0.4s ease; z-index: 2000; padding: 20px; overflow-y: auto;
+    }
+
+    .cart-sidebar.open { right: 0; }
+
+    .checkout-btn {
+      width: 100%; padding: 15px; background: #28a745; color: white;
+      border: none; border-radius: 8px; font-size: 1.2rem; cursor: pointer;
+    }
+
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7); z-index: 3000; align-items: center; justify-content: center;
+    }
+
+    .modal-content {
+      background: white; width: 90%; max-width: 500px; border-radius: 15px;
+      padding: 25px; max-height: 90vh; overflow-y: auto;
+    }
+
+    .place-order-btn {
+      width: 100%; padding: 15px; background: var(--primary); color: white;
+      border: none; border-radius: 8px; font-size: 1.2rem; cursor: pointer;
+    }
+
+    footer {
+      background: var(--dark); color: white; text-align: center; padding: 3rem 5%;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">🍕 Pizza Palace</div>
+    <ul class="nav-links">
+      <li><a href="#" class="active">Home</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#about">About Us</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button id="cart-btn" class="cart-btn">
+      <i class="fas fa-shopping-cart"></i> <span id="cart-count">0</span>
+    </button>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Hot, Fresh & Delicious Pizzas</h1>
+      <p>Made with love using premium ingredients • Delivered fast</p>
+      <button class="cta-btn" onclick="document.getElementById('menu').scrollIntoView({behavior: 'smooth'})">
+        Order Now
+      </button>
+    </div>
+  </section>
+
+  <section id="menu" class="menu-section">
+    <h2>Our Signature Pizzas</h2>
+    
+    <div class="filters">
+      <input type="text" id="search" placeholder="Search your favorite pizza...">
+      <div class="category-filters">
+        <button data-category="all" class="active">All</button>
+        <button data-category="veg">Vegetarian</button>
+        <button data-category="non-veg">Non-Vegetarian</button>
+      </div>
+    </div>
+
+    <div class="pizza-grid" id="pizza-grid"></div>
+  </section>
+
+  <!-- Cart Sidebar -->
+  <div id="cart-sidebar" class="cart-sidebar">
+    <h2>Your Cart <span id="close-cart" style="float:right; cursor:pointer; font-size:1.8rem;">×</span></h2>
+    <div id="cart-items"></div>
+    <div class="cart-total">
+      <h3>Total: ₹<span id="total-amount">0</span></h3>
+      <button id="proceed-checkout" class="checkout-btn">Proceed to Checkout</button>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h2>Checkout</h2>
+        <span class="close-modal" id="close-modal" style="font-size:1.8rem;cursor:pointer;">×</span>
+      </div>
+
+      <div class="order-summary" id="order-summary" style="background:#f8f9fa;padding:15px;border-radius:10px;margin:20px 0;"></div>
+
+      <form id="checkout-form">
+        <div class="form-group" style="margin-bottom:15px;">
+          <label>Full Name</label>
+          <input type="text" id="name" required placeholder="Enter your name">
+        </div>
+        <div class="form-group" style="margin-bottom:15px;">
+          <label>Delivery Address</label>
+          <input type="text" id="address" required placeholder="Enter full address">
+        </div>
+        <div class="form-group" style="margin-bottom:15px;">
+          <label>Phone Number</label>
+          <input type="tel" id="phone" required placeholder="98765 43210">
+        </div>
+        <div class="form-group" style="margin-bottom:15px;">
+          <label>Payment Method</label>
+          <select id="payment" required>
+            <option value="">Select Payment Method</option>
+            <option value="cod">Cash on Delivery</option>
+            <option value="upi">UPI / PhonePe / GPay</option>
+            <option value="card">Credit / Debit Card</option>
+          </select>
+        </div>
+
+        <button type="submit" class="place-order-btn">Place Order • ₹<span id="modal-total">0</span></button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Pizza Palace • Puducherry • Made with ❤️</p>
+  </footer>
+
+  <script>
+ const pizzas = [
+{
+id: 1,
+name: "Margherita",
+category: "veg",
+price: 249,
+img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80"
+},
+{
+id: 2,
+name: "Veggie Supreme",
+category: "veg",
+price: 329,
+img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=800&q=80"
+},
+{
+id: 3,
+name: "Paneer Tikka",
+category: "veg",
+price: 299,
+img: "https://images.unsplash.com/photo-1594007654729-407eedc4be65?w=800&q=80"
+},
+{
+id: 4,
+name: "Pepperoni Feast",
+category: "non-veg",
+price: 379,
+img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=800&q=80"
+},
+{
+id: 5,
+name: "Chicken BBQ",
+category: "non-veg",
+price: 359,
+img: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=800&q=80"
+},
+{
+id: 6,
+name: "Mushroom Delight",
+category: "veg",
+price: 279,
+img: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=800&q=80"
+},
+{
+id: 7,
+name: "Spicy Sausage",
+category: "non-veg",
+price: 349,
+img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=800&q=80"
+},
+{
+id: 8,
+name: "Corn & Cheese",
+category: "veg",
+price: 259,
+img: "https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?w=800&q=80"
+}
+];
+
+
+    let cart = [];
+
+    function renderPizzas(filteredPizzas) {
+      const grid = document.getElementById('pizza-grid');
+      grid.innerHTML = '';
+
+      filteredPizzas.forEach(pizza => {
+        const card = document.createElement('div');
+        card.className = 'pizza-card';
+        card.innerHTML = `
+          <img src="${pizza.img}" alt="${pizza.name}" onerror="this.src='https://picsum.photos/id/1060/600/400';">
+          <div class="pizza-info">
+            <h3>${pizza.name}</h3>
+            <p class="price">₹${pizza.price}</p>
+            <button class="add-to-cart" data-id="${pizza.id}">Add to Cart</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.querySelectorAll('.add-to-cart').forEach(btn => {
+        btn.addEventListener('click', () => addToCart(parseInt(btn.dataset.id)));
+      });
+    }
+
+    function addToCart(id) {
+      const pizza = pizzas.find(p => p.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.quantity += 1;
+      else cart.push({ ...pizza, quantity: 1 });
+
+      updateCart();
+      showNotification(`${pizza.name} added to cart!`);
+    }
+
+    function updateCart() {
+      document.getElementById('cart-count').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const cartItems = document.getElementById('cart-items');
+      cartItems.innerHTML = '';
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        total += item.price * item.quantity;
+        const div = document.createElement('div');
+        div.style.marginBottom = "15px";
+        div.innerHTML = `
+          <strong>${item.name}</strong> × ${item.quantity}<br>
+          ₹${item.price * item.quantity}
+          <button onclick="removeFromCart(${index})" style="float:right;color:red;border:none;background:none;cursor:pointer;">Remove</button>
+        `;
+        cartItems.appendChild(div);
+      });
+      document.getElementById('total-amount').textContent = total;
+    }
+
+    window.removeFromCart = function(index) {
+      cart.splice(index, 1);
+      updateCart();
+    };
+
+    function showNotification(message) {
+      const notif = document.createElement('div');
+      notif.style.cssText = `position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#28a745;color:white;padding:12px 25px;border-radius:8px;z-index:3000;`;
+      notif.textContent = message;
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 2000);
+    }
+
+    function filterPizzas() {
+      const searchTerm = document.getElementById('search').value.toLowerCase();
+      const activeCategory = document.querySelector('.category-filters button.active').dataset.category;
+
+      let filtered = pizzas.filter(p => {
+        const matchCategory = activeCategory === 'all' || p.category === activeCategory;
+        const matchSearch = p.name.toLowerCase().includes(searchTerm);
+        return matchCategory && matchSearch;
+      });
+      renderPizzas(filtered);
+    }
+
+    function openCheckoutModal() {
+      if (cart.length === 0) return alert("Your cart is empty!");
+      const modal = document.getElementById('checkout-modal');
+      const summary = document.getElementById('order-summary');
+      let total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+      let html = '<h3>Order Summary</h3>';
+      cart.forEach(item => {
+        html += `<p>${item.name} × ${item.quantity} = ₹${item.price * item.quantity}</p>`;
+      });
+      html += `<hr><h3>Total: ₹${total}</h3>`;
+      summary.innerHTML = html;
+      document.getElementById('modal-total').textContent = total;
+      modal.style.display = 'flex';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPizzas(pizzas);
+
+      document.querySelectorAll('.category-filters button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.category-filters button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          filterPizzas();
+        });
+      });
+
+      document.getElementById('search').addEventListener('input', filterPizzas);
+
+      document.getElementById('cart-btn').addEventListener('click', () => {
+        document.getElementById('cart-sidebar').classList.add('open');
+      });
+
+      document.getElementById('close-cart').addEventListener('click', () => {
+        document.getElementById('cart-sidebar').classList.remove('open');
+      });
+
+      document.getElementById('proceed-checkout').addEventListener('click', () => {
+        document.getElementById('cart-sidebar').classList.remove('open');
+        openCheckoutModal();
+      });
+
+      document.getElementById('close-modal').addEventListener('click', () => {
+        document.getElementById('checkout-modal').style.display = 'none';
+      });
+
+      document.getElementById('checkout-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        alert("🎉 Order Placed Successfully!\n\nThank you for ordering from Pizza Palace!\nYour food will be delivered soon.");
+        cart = [];
+        updateCart();
+        document.getElementById('checkout-modal').style.display = 'none';
+        document.getElementById('checkout-form').reset();
+      });
+    });
+  </script>
+</body>
+</html>
